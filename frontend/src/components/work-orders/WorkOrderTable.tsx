@@ -11,6 +11,7 @@ import Badge from "../ui/badge/Badge";
 import api from "@/utils/api";
 import Link from "next/link";
 import { toast } from "react-toastify";
+import DeletionVerificationModal from "./DeletionVerificationModal";
 
 interface WorkOrder {
   _id: string;
@@ -28,6 +29,9 @@ interface WorkOrder {
 export default function WorkOrderTable() {
   const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [selectedOrderId, setSelectedOrderId] = useState<string>("");
+  const [selectedOrderNumber, setSelectedOrderNumber] = useState<string>("");
 
   useEffect(() => {
     fetchWorkOrders();
@@ -45,16 +49,14 @@ export default function WorkOrderTable() {
     }
   };
 
-  const deleteWorkOrder = async (id: string) => {
-    if (window.confirm("Are you sure you want to delete this work order?")) {
-      try {
-        await api.delete(`/work-orders/${id}`);
-        toast.success("Work order deleted");
-        fetchWorkOrders();
-      } catch (error) {
-        toast.error("Failed to delete work order");
-      }
-    }
+  const deleteWorkOrder = (id: string, orderNumber: string) => {
+    setSelectedOrderId(id);
+    setSelectedOrderNumber(orderNumber);
+    setDeleteModalOpen(true);
+  };
+
+  const handleDeleteSuccess = () => {
+    fetchWorkOrders();
   };
 
   const getStatusColor = (status: string) => {
@@ -127,7 +129,7 @@ export default function WorkOrderTable() {
                       <Link href={`/work-orders/${order._id}`} className="text-blue-500 hover:underline">
                         Edit
                       </Link>
-                      <button onClick={() => deleteWorkOrder(order._id)} className="text-red-500 hover:underline">
+                      <button onClick={() => deleteWorkOrder(order._id, order.orderNumber)} className="text-red-500 hover:underline">
                         Delete
                       </button>
                     </div>
@@ -138,6 +140,14 @@ export default function WorkOrderTable() {
           </Table>
         </div>
       </div>
+
+      <DeletionVerificationModal
+        isOpen={deleteModalOpen}
+        orderId={selectedOrderId}
+        orderNumber={selectedOrderNumber}
+        onClose={() => setDeleteModalOpen(false)}
+        onSuccess={handleDeleteSuccess}
+      />
     </div>
   );
 }
