@@ -14,9 +14,9 @@ export default function WorkOrderForm() {
     clientName: "",
     preferredDate: "",
     paymentInfo: {
-      clientPayment: 0,
+      clientPayment: "",
       partsPrice: 0,
-      workerPayment: 0,
+      workerPayment: "",
     },
   });
   const [mediaFiles, setMediaFiles] = useState<FileList | null>(null);

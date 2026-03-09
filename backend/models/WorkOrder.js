@@ -86,10 +86,11 @@ const WorkOrderSchema = new mongoose.Schema({
 });
 
 // Calculate revenue before saving
-WorkOrderSchema.pre('save', function (next) {
+WorkOrderSchema.pre('save', function () {
+  console.log('Pre-save hook - paymentInfo:', this.paymentInfo);
   this.paymentInfo.revenue = this.paymentInfo.clientPayment - (this.paymentInfo.workerPayment + this.paymentInfo.partsPrice);
   this.updatedAt = Date.now();
-  next();
+  
 });
 
 module.exports = mongoose.model('WorkOrder', WorkOrderSchema);

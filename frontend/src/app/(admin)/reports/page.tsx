@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import api from "@/utils/api";
-import * as XLSX from "xlsx";
 import { toast } from "react-toastify";
 
 export default function ReportsPage() {
@@ -10,25 +9,63 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(true);
   const [totals, setTotals] = useState({ client: 0, parts: 0, worker: 0, revenue: 0 });
   const [exporting, setExporting] = useState(false);
+  
+  const [filters, setFilters] = useState({
+    clientName: "",
+    startDate: "",
+    endDate: ""
+  });
 
   useEffect(() => {
     fetchData();
     fetchReports();
   }, []);
 
+  const handleFilterChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFilters(prev => ({ ...prev, [name]: value }));
+  };
+
+  const applyFilters = () => {
+    setLoading(true);
+    fetchData();
+    fetchReports();
+  };
+
+  const resetFilters = () => {
+    setFilters({ clientName: "", startDate: "", endDate: "" });
+    setLoading(true);
+    const params = new URLSearchParams();
+    api.get("/work-orders").then(({ data }) => {
+      setData(data);
+      updateTotals(data);
+    });
+    api.get("/work-orders/reports/financials").then(({ data }) => {
+      setReports(data);
+      setLoading(false);
+    });
+  };
+
+  const updateTotals = (data: any[]) => {
+    const t = data.reduce((acc: any, curr: any) => ({
+      client: acc.client + (curr.paymentInfo?.clientPayment || 0),
+      parts: acc.parts + (curr.paymentInfo?.partsPrice || 0),
+      worker: acc.worker + (curr.paymentInfo?.workerPayment || 0),
+      revenue: acc.revenue + (curr.paymentInfo?.revenue || 0),
+    }), { client: 0, parts: 0, worker: 0, revenue: 0 });
+    setTotals(t);
+  };
+
   const fetchData = async () => {
     try {
-      const { data } = await api.get("/work-orders");
+      const params = new URLSearchParams();
+      if (filters.clientName) params.append("clientName", filters.clientName);
+      if (filters.startDate) params.append("startDate", filters.startDate);
+      if (filters.endDate) params.append("endDate", filters.endDate);
+
+      const { data } = await api.get(`/work-orders?${params.toString()}`);
       setData(data);
-      
-      const t = data.reduce((acc: any, curr: any) => ({
-        client: acc.client + (curr.paymentInfo.clientPayment || 0),
-        parts: acc.parts + (curr.paymentInfo.partsPrice || 0),
-        worker: acc.worker + (curr.paymentInfo.workerPayment || 0),
-        revenue: acc.revenue + (curr.paymentInfo.revenue || 0),
-      }), { client: 0, parts: 0, worker: 0, revenue: 0 });
-      
-      setTotals(t);
+      updateTotals(data);
     } catch (error) {
       toast.error("Failed to load report data");
     } finally {
@@ -38,7 +75,12 @@ export default function ReportsPage() {
 
   const fetchReports = async () => {
     try {
-      const { data } = await api.get("/work-orders/reports/financials");
+      const params = new URLSearchParams();
+      if (filters.clientName) params.append("clientName", filters.clientName);
+      if (filters.startDate) params.append("startDate", filters.startDate);
+      if (filters.endDate) params.append("endDate", filters.endDate);
+
+      const { data } = await api.get(`/work-orders/reports/financials?${params.toString()}`);
       setReports(data);
     } catch (error) {
       console.error("Failed to load financial reports");
@@ -48,13 +90,18 @@ export default function ReportsPage() {
   const exportToExcel = async () => {
     setExporting(true);
     try {
-      const response = await api.get("/work-orders/export/excel", {
-        responseType: 'blob'
+      const params = new URLSearchParams();
+      if (filters.clientName) params.append("clientName", filters.clientName);
+      if (filters.startDate) params.append("startDate", filters.startDate);
+      if (filters.endDate) params.append("endDate", filters.endDate);
+
+      const response = await api.get(`/work-orders/export/excel?${params.toString()}`, {
+        responseType: "blob"
       });
       const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = url;
-      link.setAttribute('download', `Work_Order_Report_${new Date().getTime()}.xlsx`);
+      link.setAttribute("download", `Work_Order_Report_${new Date().getTime()}.xlsx`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -69,13 +116,18 @@ export default function ReportsPage() {
   const exportToPDF = async () => {
     setExporting(true);
     try {
-      const response = await api.get("/work-orders/export/pdf", {
-        responseType: 'blob'
+      const params = new URLSearchParams();
+      if (filters.clientName) params.append("clientName", filters.clientName);
+      if (filters.startDate) params.append("startDate", filters.startDate);
+      if (filters.endDate) params.append("endDate", filters.endDate);
+
+      const response = await api.get(`/work-orders/export/pdf?${params.toString()}`, {
+        responseType: "blob"
       });
       const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = url;
-      link.setAttribute('download', `Work_Order_Report_${new Date().getTime()}.pdf`);
+      link.setAttribute("download", `Work_Order_Report_${new Date().getTime()}.pdf`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -87,13 +139,13 @@ export default function ReportsPage() {
     }
   };
 
-  if (loading) return <div className="p-10">Loading report...</div>;
+  if (loading && data.length === 0) return <div className="p-10 text-center">Loading reports...</div>;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6 pb-10">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold text-gray-800 dark:text-white/90">Financial Reports</h1>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <button 
             onClick={exportToPDF}
             disabled={exporting}
@@ -111,110 +163,118 @@ export default function ReportsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <SummaryCard label="Total Client Payments" value={totals.client} color="blue" />
-        <SummaryCard label="Total Parts Price" value={totals.parts} color="red" />
-        <SummaryCard label="Total Worker Payments" value={totals.worker} color="orange" />
-        <SummaryCard label="Net Revenue" value={totals.revenue} color="green" />
-      </div>
-
-      {reports && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-xl border border-gray-200 bg-white p-6 dark:border-white/[0.05] dark:bg-white/[0.03]">
-            <h3 className="mb-4 text-lg font-semibold">Orders by Status</h3>
-            <div className="space-y-2">
-              <div className="flex justify-between">
-                <span className="text-sm">Created</span>
-                <span className="font-medium">{reports.byStatus?.created || 0}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-sm">Ongoing</span>
-                <span className="font-medium">{reports.byStatus?.ongoing || 0}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-sm">Completed</span>
-                <span className="font-medium text-green-600">{reports.byStatus?.completed || 0}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-sm">Cancelled</span>
-                <span className="font-medium text-red-600">{reports.byStatus?.cancelled || 0}</span>
-              </div>
-            </div>
+      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-white/[0.05] dark:bg-white/[0.03]">
+        <h3 className="mb-4 text-lg font-semibold">Custom Filters</h3>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-gray-500 uppercase">Client Name</label>
+            <input
+              type="text"
+              name="clientName"
+              value={filters.clientName}
+              onChange={handleFilterChange}
+              placeholder="Search client..."
+              className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-brand-500 dark:border-gray-700 dark:bg-gray-800"
+            />
           </div>
-
-          <div className="rounded-xl border border-gray-200 bg-white p-6 dark:border-white/[0.05] dark:bg-white/[0.03]">
-            <h3 className="mb-4 text-lg font-semibold">Summary Totals</h3>
-            <div className="space-y-2">
-              <div className="flex justify-between">
-                <span className="text-sm">Total Orders</span>
-                <span className="font-medium">{reports.summary?.totalOrders || 0}</span>
-              </div>
-              <div className="flex justify-between text-blue-600">
-                <span className="text-sm">Client Payments</span>
-                <span className="font-medium">${reports.summary?.totalClientPayment?.toFixed(2) || '0.00'}</span>
-              </div>
-              <div className="flex justify-between text-orange-600">
-                <span className="text-sm">Worker Payments</span>
-                <span className="font-medium">${reports.summary?.totalWorkerPayment?.toFixed(2) || '0.00'}</span>
-              </div>
-              <div className="flex justify-between text-red-600">
-                <span className="text-sm">Parts Price</span>
-                <span className="font-medium">${reports.summary?.totalPartsPrice?.toFixed(2) || '0.00'}</span>
-              </div>
-              <div className="flex justify-between border-t pt-2 text-green-600">
-                <span className="text-sm font-semibold">Net Revenue</span>
-                <span className="font-bold">${reports.summary?.totalRevenue?.toFixed(2) || '0.00'}</span>
-              </div>
-            </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-gray-500 uppercase">Start Date</label>
+            <input
+              type="date"
+              name="startDate"
+              value={filters.startDate}
+              onChange={handleFilterChange}
+              className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-brand-500 dark:border-gray-700 dark:bg-gray-800"
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-gray-500 uppercase">End Date</label>
+            <input
+              type="date"
+              name="endDate"
+              value={filters.endDate}
+              onChange={handleFilterChange}
+              className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-brand-500 dark:border-gray-700 dark:bg-gray-800"
+            />
+          </div>
+          <div className="flex items-end gap-2">
+            <button
+              onClick={applyFilters}
+              className="flex-1 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600"
+            >
+              Apply
+            </button>
+            <button
+              onClick={resetFilters}
+              className="rounded-lg bg-gray-100 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700"
+            >
+              Reset
+            </button>
           </div>
         </div>
-      )}
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-white/[0.05] dark:bg-white/[0.03]">
+          <p className="text-sm text-gray-500 dark:text-gray-400">Total Client Payments</p>
+          <p className="mt-2 text-2xl font-bold text-gray-800 dark:text-white">${totals.client.toFixed(2)}</p>
+        </div>
+        <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-white/[0.05] dark:bg-white/[0.03]">
+          <p className="text-sm text-gray-500 dark:text-gray-400">Total Parts Price</p>
+          <p className="mt-2 text-2xl font-bold text-red-600">${totals.parts.toFixed(2)}</p>
+        </div>
+        <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-white/[0.05] dark:bg-white/[0.03]">
+          <p className="text-sm text-gray-500 dark:text-gray-400">Total Worker Payments</p>
+          <p className="mt-2 text-2xl font-bold text-orange-600">${totals.worker.toFixed(2)}</p>
+        </div>
+        <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-white/[0.05] dark:bg-white/[0.03]">
+          <p className="text-sm text-gray-500 dark:text-gray-400">Net Revenue</p>
+          <p className="mt-2 text-2xl font-bold text-green-600">${totals.revenue.toFixed(2)}</p>
+        </div>
+      </div>
 
       <div className="rounded-xl border border-gray-200 bg-white p-6 dark:border-white/[0.05] dark:bg-white/[0.03]">
-        <h3 className="mb-4 text-lg font-semibold">Recent Work Orders</h3>
-        <p className="text-sm text-gray-500 italic mb-4">Total processed orders: {data.length}</p>
-        {/* Table for quick review */}
-        <div className="mt-4 overflow-x-auto">
+        <h3 className="mb-2 text-lg font-semibold">Detailed View</h3>
+        <p className="mb-4 text-sm text-gray-500">Showing {data.length} results based on filters</p>
+        <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b dark:border-gray-700">
-                <th className="py-2">Order #</th>
-                <th>Client</th>
-                <th>Revenue</th>
-                <th>Status</th>
+                <th className="py-3 font-semibold">Order #</th>
+                <th className="py-3 font-semibold">Client</th>
+                <th className="py-3 font-semibold">Date</th>
+                <th className="py-3 font-semibold">Status</th>
+                <th className="py-3 font-semibold text-right">Revenue</th>
               </tr>
             </thead>
             <tbody>
-              {data.slice(0, 5).map((order) => (
-                <tr key={order._id} className="border-b dark:border-gray-800">
-                  <td className="py-2">{order.orderNumber}</td>
-                  <td>{order.clientName}</td>
-                  <td className="text-green-600 font-medium">${order.paymentInfo.revenue}</td>
-                  <td>{order.status}</td>
+              {data.length > 0 ? (
+                data.map((order) => (
+                  <tr key={order._id} className="border-b dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-white/[0.02]">
+                    <td className="py-3">{order.orderNumber}</td>
+                    <td>{order.clientName}</td>
+                    <td>{new Date(order.preferredDate).toLocaleDateString()}</td>
+                    <td>
+                      <span className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${
+                        order.status === "Completed" ? "bg-green-100 text-green-700" :
+                        order.status === "Ongoing" ? "bg-blue-100 text-blue-700" :
+                        "bg-gray-100 text-gray-700"
+                      }`}>
+                        {order.status}
+                      </span>
+                    </td>
+                    <td className="text-right font-medium">${order.paymentInfo?.revenue?.toFixed(2) || "0.00"}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={5} className="py-10 text-center text-gray-500">No data found matching your filters</td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
-          {data.length > 5 && <p className="mt-2 text-xs text-gray-400">Showing last 5 of {data.length} orders.</p>}
         </div>
       </div>
-    </div>
-  );
-}
-
-function SummaryCard({ label, value, color }: { label: string; value: number; color: string }) {
-  const colors: any = {
-    blue: "bg-blue-50 text-blue-600 dark:bg-blue-900/20",
-    red: "bg-red-50 text-red-600 dark:bg-red-900/20",
-    orange: "bg-orange-50 text-orange-600 dark:bg-orange-900/20",
-    green: "bg-green-50 text-green-600 dark:bg-green-900/20",
-  };
-  return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
-      <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
-      <h4 className={`mt-2 text-xl font-bold ${colors[color].split(' ')[1]}`}>
-        ${value.toFixed(2)}
-      </h4>
     </div>
   );
 }
