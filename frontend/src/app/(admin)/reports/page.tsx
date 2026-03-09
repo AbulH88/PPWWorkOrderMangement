@@ -201,7 +201,6 @@ export default function ReportsPage() {
     </div>
   );
 }
-}
 
 function SummaryCard({ label, value, color }: { label: string; value: number; color: string }) {
   const colors: any = {
