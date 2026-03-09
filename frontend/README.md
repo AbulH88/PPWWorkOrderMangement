@@ -1,42 +1,37 @@
-# TailAdmin Next.js - Free Next.js Tailwind Admin Dashboard Template
+# UCQAT PPW - Work Order & Project Management System
 
-TailAdmin is a free and open-source admin dashboard template built on **Next.js and Tailwind CSS** providing developers with everything they need to create a feature-rich and data-driven: back-end, dashboard, or admin panel solution for any sort of web project.
+UCQAT PPW is a comprehensive work order and project management platform built on **Next.js and Tailwind CSS** designed to streamline project operations, track work orders, manage resources, and generate detailed reports.
 
-![TailAdmin - Next.js Dashboard Preview](./banner.png)
+With UCQAT PPW, you get access to a complete dashboard for managing work orders, tracking finances, scheduling projects, and monitoring team performance. Whether you're managing a small team or a large organization, UCQAT PPW provides the tools you need.
 
-With TailAdmin Next.js, you get access to all the necessary dashboard UI components, elements, and pages required to build a high-quality and complete dashboard or admin panel. Whether you're building a dashboard or admin panel for a complex web application or a simple website.
-
-TailAdmin utilizes the powerful features of **Next.js 16** and common features of Next.js such as server-side rendering (SSR), static site generation (SSG), and seamless API route integration. Combined with the advancements of **React 19** and the robustness of **TypeScript**, TailAdmin is the perfect solution to help get your project up and running quickly.
+UCQAT PPW utilizes the powerful features of **Next.js 16** and common features of Next.js such as server-side rendering (SSR), static site generation (SSG), and seamless API route integration. Combined with the advancements of **React 19** and the robustness of **TypeScript**, UCQAT PPW provides a robust and scalable solution for project management.
 
 ## Overview
 
-TailAdmin provides essential UI components and layouts for building feature-rich, data-driven admin dashboards and control panels. It's built on:
+UCQAT PPW provides a complete platform for work order management, financial tracking, team coordination, and reporting. It's built on:
 
 * Next.js 16.x
 * React 19
 * TypeScript
 * Tailwind CSS V4
 
-### Quick Links
+### Key Features
 
-* [✨ Visit Website](https://tailadmin.com)
-* [📄 Documentation](https://tailadmin.com/docs)
-* [⬇️ Download](https://tailadmin.com/download)
-* [🖌️ Figma Design File (Community Edition)](https://www.figma.com/community/file/1463141366275764364)
-* [⚡ Get PRO Version](https://tailadmin.com/pricing)
+* 📋 Work Order Management
+* 💰 Financial Tracking & Revenue Calculation
+* 👥 Team & User Management
+* 📊 Reports & Analytics
+* 📅 Project Scheduling
+* 🔐 Role-Based Access Control
+* 📁 File & Media Management
+* 🔔 Activity Logging
 
-### Demos
+### Tech Stack
 
-* [Free Version](https://nextjs-free-demo.tailadmin.com)
-* [Pro Version](https://nextjs-demo.tailadmin.com)
-
-### Other Versions
-
-- [Next.js Version](https://github.com/TailAdmin/free-nextjs-admin-dashboard)
-- [React.js Version](https://github.com/TailAdmin/free-react-tailwind-admin-dashboard)
-- [Vue.js Version](https://github.com/TailAdmin/vue-tailwind-admin-dashboard)
-- [Angular Version](https://github.com/TailAdmin/free-angular-tailwind-dashboard)
-- [Laravel Version](https://github.com/TailAdmin/tailadmin-laravel)
+* **Frontend:** Next.js 16, React 19, TypeScript, Tailwind CSS
+* **Backend:** Node.js, Express.js, MongoDB
+* **Authentication:** JWT
+* **Cloud Storage:** AWS S3
 
 ## Installation
 
@@ -76,27 +71,27 @@ git clone https://github.com/TailAdmin/free-nextjs-admin-dashboard.git
 
 ## Components
 
-TailAdmin is a pre-designed starting point for building a web-based dashboard using Next.js and Tailwind CSS. The template includes:
+UCQAT PPW includes everything needed for efficient project management:
 
-* Sophisticated and accessible sidebar
-* Data visualization components
-* Profile management and custom 404 page
-* Tables and Charts(Line and Bar)
-* Authentication forms and input elements
-* Alerts, Dropdowns, Modals, Buttons and more
-* Can't forget Dark Mode 🕶️
+* Intuitive work order creation and management
+* Real-time project status tracking
+* Comprehensive financial analytics
+* Team member management and role assignment
+* Calendar and schedule planning
+* Document and media file management
+* Activity audit logs
+* Dark Mode support 🕶️
 
-All components are built with React and styled using Tailwind CSS for easy customization.
+All components are built with React and styled using Tailwind CSS for seamless customization.
 
-## Feature Comparison
+## Core Modules
 
-### Free Version
+### Dashboard
 
-* 1 Unique Dashboard
-* 30+ dashboard components
-* 50+ UI elements
-* Basic Figma design files
-* Community support
+* Overview of all active projects
+* Key metrics and KPIs
+* Recent activities
+* Financial summaries
 
 ### Pro Version
 
