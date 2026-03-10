@@ -106,7 +106,21 @@ router.get("/stats", protect, async (req, res) => {
     });
     const completed = await WorkOrder.countDocuments({ status: "Completed" });
 
-    const { clientName, startDate, endDate } = req.query; let query = {}; if (clientName) { query.clientName = { $regex: clientName, $options: "i" }; } if (startDate || endDate) { query.createdAt = {}; if (startDate) { query.createdAt.$gte = new Date(startDate); } if (endDate) { query.createdAt.$lte = new Date(endDate); } } const workOrders = await WorkOrder.find(query);
+    const { clientName, startDate, endDate } = req.query;
+    let query = {};
+    if (clientName) {
+      query.clientName = { $regex: clientName, $options: "i" };
+    }
+    if (startDate || endDate) {
+      query.createdAt = {};
+      if (startDate) {
+        query.createdAt.$gte = new Date(startDate);
+      }
+      if (endDate) {
+        query.createdAt.$lte = new Date(endDate);
+      }
+    }
+    const workOrders = await WorkOrder.find(query);
     const totalRevenue = workOrders.reduce(
       (acc, order) => acc + (order.paymentInfo.revenue || 0),
       0,
@@ -143,9 +157,11 @@ router.get("/:id", protect, async (req, res) => {
 
 // @desc    Create new work order with media
 // @route   POST /api/work-orders
-router.post("/", protect, upload.array("media", 10), async (req, res) => {
+router.post("/", protect, upload.array("media", 100), async (req, res) => {
   try {
-    console.log("POST /api/work-orders - Body:", req.body); console.log("POST /api/work-orders - Files:", req.files); const body = req.body;
+    console.log("POST /api/work-orders - Body:", req.body);
+    console.log("POST /api/work-orders - Files:", req.files);
+    const body = req.body;
     // Handle nested paymentInfo if sent as stringified JSON or individual fields
     if (typeof body.paymentInfo === "string") {
       body.paymentInfo = JSON.parse(body.paymentInfo);
@@ -176,14 +192,29 @@ router.post("/", protect, upload.array("media", 10), async (req, res) => {
 
     res.status(201).json(savedWorkOrder);
   } catch (error) {
-    console.error("Error creating work order:", error); res.status(400).json({ message: error.message });
+    console.error("Error creating work order:", error);
+    res.status(400).json({ message: error.message });
   }
 });
 
 // @desc    Get all work orders
 router.get("/", protect, async (req, res) => {
   try {
-    const { clientName, startDate, endDate } = req.query; let query = {}; if (clientName) { query.clientName = { $regex: clientName, $options: "i" }; } if (startDate || endDate) { query.createdAt = {}; if (startDate) { query.createdAt.$gte = new Date(startDate); } if (endDate) { query.createdAt.$lte = new Date(endDate); } } const workOrders = await WorkOrder.find(query)
+    const { clientName, startDate, endDate } = req.query;
+    let query = {};
+    if (clientName) {
+      query.clientName = { $regex: clientName, $options: "i" };
+    }
+    if (startDate || endDate) {
+      query.createdAt = {};
+      if (startDate) {
+        query.createdAt.$gte = new Date(startDate);
+      }
+      if (endDate) {
+        query.createdAt.$lte = new Date(endDate);
+      }
+    }
+    const workOrders = await WorkOrder.find(query)
       .sort({ createdAt: -1 })
       .populate("activities.user", "name");
     res.json(workOrders);
@@ -193,12 +224,14 @@ router.get("/", protect, async (req, res) => {
 });
 
 // @desc    Update work order
-router.put("/:id", protect, upload.array("media", 10), async (req, res) => {
+router.put("/:id", protect, upload.array("media", 100), async (req, res) => {
   try {
     const workOrder = await WorkOrder.findById(req.params.id);
 
     if (workOrder) {
-      console.log("POST /api/work-orders - Body:", req.body); console.log("POST /api/work-orders - Files:", req.files); const body = req.body;
+      console.log("POST /api/work-orders - Body:", req.body);
+      console.log("POST /api/work-orders - Files:", req.files);
+      const body = req.body;
       if (typeof body.paymentInfo === "string") {
         body.paymentInfo = JSON.parse(body.paymentInfo);
       }
@@ -222,7 +255,8 @@ router.put("/:id", protect, upload.array("media", 10), async (req, res) => {
       res.status(404).json({ message: "Work order not found" });
     }
   } catch (error) {
-    console.error("Error creating work order:", error); res.status(400).json({ message: error.message });
+    console.error("Error creating work order:", error);
+    res.status(400).json({ message: error.message });
   }
 });
 
@@ -253,7 +287,8 @@ router.patch("/:id/status", protect, async (req, res) => {
       res.status(404).json({ message: "Work order not found" });
     }
   } catch (error) {
-    console.error("Error creating work order:", error); res.status(400).json({ message: error.message });
+    console.error("Error creating work order:", error);
+    res.status(400).json({ message: error.message });
   }
 });
 
@@ -319,7 +354,21 @@ router.delete("/:id/verify-delete", protect, admin, async (req, res) => {
 // @route   GET /api/work-orders/reports/financials
 router.get("/reports/financials", protect, async (req, res) => {
   try {
-    const { clientName, startDate, endDate } = req.query; let query = {}; if (clientName) { query.clientName = { $regex: clientName, $options: "i" }; } if (startDate || endDate) { query.createdAt = {}; if (startDate) { query.createdAt.$gte = new Date(startDate); } if (endDate) { query.createdAt.$lte = new Date(endDate); } } const workOrders = await WorkOrder.find(query).sort({ createdAt: -1 });
+    const { clientName, startDate, endDate } = req.query;
+    let query = {};
+    if (clientName) {
+      query.clientName = { $regex: clientName, $options: "i" };
+    }
+    if (startDate || endDate) {
+      query.createdAt = {};
+      if (startDate) {
+        query.createdAt.$gte = new Date(startDate);
+      }
+      if (endDate) {
+        query.createdAt.$lte = new Date(endDate);
+      }
+    }
+    const workOrders = await WorkOrder.find(query).sort({ createdAt: -1 });
 
     // Client Payment Trends
     const clientPaymentTrends = {};
@@ -384,7 +433,21 @@ router.get("/reports/financials", protect, async (req, res) => {
 // @route   GET /api/work-orders/export/excel
 router.get("/export/excel", protect, async (req, res) => {
   try {
-    const { clientName, startDate, endDate } = req.query; let query = {}; if (clientName) { query.clientName = { $regex: clientName, $options: "i" }; } if (startDate || endDate) { query.createdAt = {}; if (startDate) { query.createdAt.$gte = new Date(startDate); } if (endDate) { query.createdAt.$lte = new Date(endDate); } } const workOrders = await WorkOrder.find(query).sort({ createdAt: -1 });
+    const { clientName, startDate, endDate } = req.query;
+    let query = {};
+    if (clientName) {
+      query.clientName = { $regex: clientName, $options: "i" };
+    }
+    if (startDate || endDate) {
+      query.createdAt = {};
+      if (startDate) {
+        query.createdAt.$gte = new Date(startDate);
+      }
+      if (endDate) {
+        query.createdAt.$lte = new Date(endDate);
+      }
+    }
+    const workOrders = await WorkOrder.find(query).sort({ createdAt: -1 });
 
     // Prepare data for Excel
     const excelData = workOrders.map((order) => ({
@@ -446,7 +509,21 @@ router.get("/export/excel", protect, async (req, res) => {
 // @route   GET /api/work-orders/export/pdf
 router.get("/export/pdf", protect, async (req, res) => {
   try {
-    const { clientName, startDate, endDate } = req.query; let query = {}; if (clientName) { query.clientName = { $regex: clientName, $options: "i" }; } if (startDate || endDate) { query.createdAt = {}; if (startDate) { query.createdAt.$gte = new Date(startDate); } if (endDate) { query.createdAt.$lte = new Date(endDate); } } const workOrders = await WorkOrder.find(query).sort({ createdAt: -1 });
+    const { clientName, startDate, endDate } = req.query;
+    let query = {};
+    if (clientName) {
+      query.clientName = { $regex: clientName, $options: "i" };
+    }
+    if (startDate || endDate) {
+      query.createdAt = {};
+      if (startDate) {
+        query.createdAt.$gte = new Date(startDate);
+      }
+      if (endDate) {
+        query.createdAt.$lte = new Date(endDate);
+      }
+    }
+    const workOrders = await WorkOrder.find(query).sort({ createdAt: -1 });
 
     const doc = new PDFDocument({ margin: 40 });
     const filename = `WorkOrders_Report_${new Date().getTime()}.pdf`;

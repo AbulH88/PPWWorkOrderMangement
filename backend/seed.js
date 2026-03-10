@@ -1,9 +1,31 @@
 const mongoose = require("mongoose");
-const bcryptjs = require("bcryptjs");
 const dotenv = require("dotenv");
 const User = require("./models/User");
 
 dotenv.config();
+
+const shouldResetPasswords = process.argv.includes("--reset-passwords");
+
+const upsertDefaultUser = async ({ name, email, password, role }) => {
+  const existingUser = await User.findOne({ email });
+
+  if (!existingUser) {
+    await User.create({ name, email, password, role });
+    console.log(`Created ${role} user: ${email}`);
+    return;
+  }
+
+  if (!shouldResetPasswords) {
+    console.log(`${role} user already exists: ${email}`);
+    return;
+  }
+
+  existingUser.name = name;
+  existingUser.role = role;
+  existingUser.password = password;
+  await existingUser.save();
+  console.log(`Reset password for ${role} user: ${email}`);
+};
 
 const seedDatabase = async () => {
   try {
@@ -16,41 +38,25 @@ const seedDatabase = async () => {
     // Clear existing users (optional - comment out if you want to keep existing users)
     // await User.deleteMany({});
 
-    // Create default admin user
-    const adminUser = await User.findOne({ email: "admin@ucqatppw.com" });
+    await upsertDefaultUser({
+      name: "Admin User",
+      email: "admin@ucqatppw.com",
+      password: "Admin@123456",
+      role: "admin",
+    });
 
-    if (!adminUser) {
-      const admin = await User.create({
-        name: "Admin User",
-        email: "admin@ucqatppw.com",
-        password: "Admin@123456", // Change this to a secure password
-        role: "admin",
-      });
-      console.log("Admin user created successfully!");
-      console.log("Admin Credentials:");
-      console.log("Email: admin@ucqatppw.com");
-      console.log("Password: Admin@123456");
-      console.log("\nPlease change this password after first login!");
-    } else {
-      console.log("Admin user already exists");
-    }
+    await upsertDefaultUser({
+      name: "Sample Worker",
+      email: "worker@ucqatppw.com",
+      password: "Worker@123456",
+      role: "worker",
+    });
 
-    // Create a sample worker user
-    const workerUser = await User.findOne({ email: "worker@ucqatppw.com" });
-
-    if (!workerUser) {
-      const worker = await User.create({
-        name: "Sample Worker",
-        email: "worker@ucqatppw.com",
-        password: "Worker@123456",
-        role: "worker",
-      });
-      console.log("\nSample worker user created successfully!");
-      console.log("Worker Credentials:");
-      console.log("Email: worker@ucqatppw.com");
-      console.log("Password: Worker@123456");
-    } else {
-      console.log("\nWorker user already exists");
+    console.log("\nDefault Credentials:");
+    console.log("Admin -> admin@ucqatppw.com / Admin@123456");
+    console.log("Worker -> worker@ucqatppw.com / Worker@123456");
+    if (shouldResetPasswords) {
+      console.log("Password reset mode was enabled.");
     }
 
     console.log("\nDatabase seeding completed!");

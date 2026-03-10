@@ -3,6 +3,8 @@ import React, { useEffect, useRef, useState,useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "../context/SidebarContext";
+import { useAuth } from "@/context/AuthContext";
+import { hasModuleAccess, ModuleKey } from "@/utils/moduleAccess";
 import {
   BoxCubeIcon,
   CalenderIcon,
@@ -21,6 +23,7 @@ type NavItem = {
   name: string;
   icon: React.ReactNode;
   path?: string;
+  moduleKey?: ModuleKey;
   subItems?: { name: string; path: string; pro?: boolean; new?: boolean }[];
 };
 
@@ -29,10 +32,12 @@ const navItems: NavItem[] = [
     icon: <GridIcon />,
     name: "Dashboard",
     path: "/",
+    moduleKey: "dashboard",
   },
   {
     icon: <ListIcon />,
     name: "Work Orders",
+    moduleKey: "work-orders",
     subItems: [
       { name: "List Orders", path: "/work-orders" },
       { name: "Create Order", path: "/work-orders/create" },
@@ -42,11 +47,13 @@ const navItems: NavItem[] = [
     icon: <TableIcon />,
     name: "Invoices",
     path: "/invoices",
+    moduleKey: "invoices",
   },
   {
     icon: <PieChartIcon />,
     name: "Reports",
     path: "/reports",
+    moduleKey: "reports",
   },
 ];
 
@@ -55,24 +62,33 @@ const othersItems: NavItem[] = [
     icon: <UserCircleIcon />,
     name: "User Management",
     path: "/users",
+    moduleKey: "users",
   },
   {
     icon: <CalenderIcon />,
     name: "Calendar",
     path: "/calendar",
+    moduleKey: "calendar",
   },
 ];
 
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
+  const { user } = useAuth();
   const pathname = usePathname();
+
+  const canAccess = (moduleKey?: ModuleKey) => {
+    if (!moduleKey) return true;
+    if (!user) return false;
+    return hasModuleAccess(user.role, user.moduleAccess, moduleKey);
+  };
 
   const renderMenuItems = (
     navItems: NavItem[],
     menuType: "main" | "others"
   ) => (
     <ul className="flex flex-col gap-4">
-      {navItems.map((nav, index) => (
+      {navItems.filter((nav) => canAccess(nav.moduleKey)).map((nav, index) => (
         <li key={nav.name}>
           {nav.subItems ? (
             <button

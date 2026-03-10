@@ -2,11 +2,12 @@
 
 import { useSidebar } from "@/context/SidebarContext";
 import { useAuth } from "@/context/AuthContext";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import AppHeader from "@/layout/AppHeader";
 import AppSidebar from "@/layout/AppSidebar";
 import Backdrop from "@/layout/Backdrop";
 import React, { useEffect } from "react";
+import { hasModuleAccess, ModuleKey } from "@/utils/moduleAccess";
 
 export default function AdminLayout({
   children,
@@ -16,12 +17,31 @@ export default function AdminLayout({
   const { isExpanded, isHovered, isMobileOpen } = useSidebar();
   const { user, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
+
+  const getRequiredModule = (path: string): ModuleKey => {
+    if (path.startsWith("/work-orders")) return "work-orders";
+    if (path.startsWith("/invoices")) return "invoices";
+    if (path.startsWith("/reports")) return "reports";
+    if (path.startsWith("/users")) return "users";
+    if (path.startsWith("/calendar")) return "calendar";
+    return "dashboard";
+  };
 
   useEffect(() => {
     if (!loading && !user) {
       router.push("/signin");
+      return;
     }
-  }, [user, loading, router]);
+
+    if (!loading && user) {
+      const requiredModule = getRequiredModule(pathname);
+      const allowed = hasModuleAccess(user.role, user.moduleAccess, requiredModule);
+      if (!allowed) {
+        router.push("/");
+      }
+    }
+  }, [user, loading, pathname, router]);
 
   if (loading || !user) {
     return (

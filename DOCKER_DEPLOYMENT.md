@@ -1,6 +1,7 @@
 # Docker Deployment Guide for UCQAT PPW
 
 ## Prerequisites
+
 - Docker installed on your VPS
 - Docker Compose installed
 - Git installed (to clone your repository)
@@ -8,12 +9,14 @@
 ## Installation Steps
 
 ### 1. Clone Repository on VPS
+
 ```bash
 git clone <your-repo-url> /home/username/ppmanagement
 cd /home/username/ppmanagement
 ```
 
 ### 2. Setup Environment Variables
+
 ```bash
 # Create backend .env file
 cp backend/.env.example backend/.env
@@ -23,12 +26,14 @@ nano backend/.env
 ```
 
 **Critical variables to update in `.env`:**
+
 - `JWT_SECRET` - Change to a strong random string
 - `EMAIL_USER` - Your Gmail address
 - `EMAIL_PASSWORD` - Gmail app password (not regular password)
 - `MONGODB_URI` - Keep as `mongodb://mongodb:27017/ppmanagement` for Docker
 
 ### 3. Build and Start Containers
+
 ```bash
 # Build Docker images
 docker-compose build
@@ -41,12 +46,14 @@ docker-compose logs -f
 ```
 
 ### 4. Seed Initial Data (First Time Only)
+
 ```bash
 # Run the seed script to create admin/worker accounts
 docker-compose exec backend npm run seed
 ```
 
 ### 5. Verify Services Running
+
 ```bash
 docker-compose ps
 
@@ -57,12 +64,15 @@ docker-compose ps
 ```
 
 ## Access Your Application
+
 - **Frontend**: http://your-vps-ip:3000
 - **Backend API**: http://your-vps-ip:5000
 - **MongoDB**: localhost:27017 (internal only)
 
 ## Default Credentials
+
 After seeding, login with:
+
 - **Email**: admin@ucqatppw.com
 - **Password**: Admin@123456
 
@@ -91,7 +101,9 @@ docker-compose up -d
 ## Production Configuration
 
 ### 1. Use Reverse Proxy (Nginx/Apache)
+
 Point your domain to the Docker containers:
+
 ```nginx
 server {
     listen 80;
@@ -112,6 +124,7 @@ server {
 ```
 
 ### 2. Setup SSL (Let's Encrypt)
+
 ```bash
 # Install Certbot
 sudo apt-get install certbot python3-certbot-nginx
@@ -123,6 +136,7 @@ sudo certbot certonly --nginx -d your-domain.com
 ```
 
 ### 3. Configure Email (Gmail)
+
 1. Enable 2-Factor Authentication on Gmail
 2. Generate App Password: https://myaccount.google.com/apppasswords
 3. Use the generated password in `.env` as `EMAIL_PASSWORD`
@@ -130,6 +144,7 @@ sudo certbot certonly --nginx -d your-domain.com
 ## Backup Strategy
 
 ### Backup MongoDB Data
+
 ```bash
 # Backup database
 docker-compose exec mongodb mongodump --out /data/db/backup
@@ -139,6 +154,7 @@ docker cp ppmanagement_db:/data/db/backup ./backup
 ```
 
 ### Backup Uploaded Files
+
 ```bash
 # Copy uploads directory
 docker cp ppmanagement_backend:/app/backend/uploads ./uploads_backup
@@ -147,6 +163,7 @@ docker cp ppmanagement_backend:/app/backend/uploads ./uploads_backup
 ## Troubleshooting
 
 ### Containers keep restarting
+
 ```bash
 docker-compose logs backend
 docker-compose logs frontend
@@ -154,6 +171,7 @@ docker-compose logs frontend
 ```
 
 ### MongoDB connection error
+
 ```bash
 # Verify MongoDB is healthy
 docker-compose ps
@@ -162,6 +180,7 @@ docker-compose ps
 ```
 
 ### Port already in use
+
 ```bash
 # Change ports in docker-compose.yml
 # Example: change "5000:5000" to "5001:5000"
@@ -170,6 +189,7 @@ docker-compose up -d
 ```
 
 ### Email not sending
+
 ```bash
 # Verify credentials in .env
 # Check backend logs for email errors
@@ -192,6 +212,7 @@ docker-compose logs backend | grep -i email
 ## Scaling Tips
 
 ### Add more backend instances (Load Balancing)
+
 ```bash
 # Duplicate backend service in docker-compose.yml
 # Update port mappings (5001, 5002, etc.)
@@ -199,6 +220,7 @@ docker-compose logs backend | grep -i email
 ```
 
 ### Database Optimization
+
 ```bash
 # Create indexes in MongoDB
 docker-compose exec mongodb mongosh
@@ -207,7 +229,9 @@ docker-compose exec mongodb mongosh
 ```
 
 ## Support
+
 For issues, check:
+
 1. Docker logs: `docker-compose logs`
 2. Environment variables: `cat backend/.env`
 3. GitHub repository issues

@@ -109,7 +109,7 @@ export default function WorkOrderDetails({ params }: { params: Promise<{ id: str
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {workOrder.media.map((file: string, index: number) => {
                   const isVideo = file.match(/\.(mp4|webm|ogg)$/i);
-                  const fileUrl = `${process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:5000'}${file}`;
+                  const fileUrl = file.startsWith('http') ? file : (file.startsWith('/') ? file : `/${file}`);
                   return (
                     <div key={index} className="overflow-hidden rounded-lg border dark:border-gray-700">
                       {isVideo ? (

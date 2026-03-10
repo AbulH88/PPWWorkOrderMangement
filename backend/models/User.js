@@ -1,5 +1,9 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
+const {
+  MODULE_KEYS,
+  getDefaultModulesByRole,
+} = require("../utils/moduleAccess");
 
 const UserSchema = new mongoose.Schema({
   email: {
@@ -15,6 +19,18 @@ const UserSchema = new mongoose.Schema({
     type: String,
     enum: ["admin", "worker"],
     default: "worker",
+  },
+  customRole: {
+    type: String,
+    trim: true,
+    default: "",
+  },
+  moduleAccess: {
+    type: [String],
+    enum: MODULE_KEYS,
+    default: function () {
+      return getDefaultModulesByRole(this.role);
+    },
   },
   name: {
     type: String,
